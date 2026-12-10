@@ -10,6 +10,7 @@ class Slide extends Model
 {
     protected $fillable = [
         'subtopic_id', 'title', 'type', 'content',
+        'latex_formula',
         'formula_image_url', 'formula_image_caption',
         'illustration_image_url', 'illustration_image_caption',
         'steps', 'note', 'status', 'sort_order',

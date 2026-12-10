@@ -77,6 +77,7 @@
                                                         data-type="{{ $s->type }}"
                                                         data-sort-order="{{ $s->sort_order }}"
                                                         data-content="{{ $s->content }}"
+                                                            data-latex-formula="{{ $s->latex_formula }}"
                                                         data-formula-caption="{{ $s->formula_image_caption }}"
                                                         data-illustration-caption="{{ $s->illustration_image_caption }}"
                                                         data-formula-image="{{ $s->imageUrl('formula') }}"
@@ -267,6 +268,37 @@
                 </div>
             </div>
 
+            {{-- LATEX FORMULA --}}
+            <div class="my-4 rr-form-section">
+                <div class="rr-form-section-title mb-3"><span>01b</span> Rumus LaTeX (Opsional)</div>
+                
+                {{-- MathLive Editor --}}
+                <math-field 
+                    id="slide-modal-latex" 
+                    name="latex_formula"
+                    virtual-keyboard-mode="onfocus"
+                    virtual-keyboard-policy="auto"
+                    placeholder="Ketik rumus atau gunakan keyboard matematika (klik untuk buka keyboard)..."
+                    style="height: 140px; min-height: 140px;"
+                    class="form-control mt-2"
+                    data-latex-value="{{ old('latex_formula', '') }}"
+                ></math-field>
+                
+                <input type="hidden" name="latex_formula" id="latex_formula_hidden" value="{{ old('latex_formula', '') }}">
+                
+                <div class="form-text mt-2">
+                    <i class="ti ti-info-circle me-1"></i>
+                    Gunakan keyboard virtual matematika untuk memasukkan simbol, pecahan, akar, sigma, integral, matrix, dll. 
+                    Hasil akan tersimpan sebagai kode LaTeX standar.
+                </div>
+                
+                {{-- Live Preview --}}
+                <div class="mt-3">
+                    <label class="form-label small fw-bold">Pratinjau Langsung:</label>
+                    <div id="latex-live-preview" class="p-3 border rounded bg-light" style="min-height: 60px; background: #fafafa;"></div>
+                </div>
+            </div>
+
             {{-- UPLOAD GAMBAR ILUSTRASI --}}
             <div class="my-4 rr-form-section">
                 <div class="rr-form-section-title mb-3"><span>02</span> Gambar Ilustrasi (Opsional)</div>
@@ -357,18 +389,39 @@ $('#overlay-submateri').on('click', function(e) {
 });
 
 /* SCRIPT MODAL TAMBAH / EDIT SLIDE */
+// Helper untuk set nilai MathLive field
+function setMathFieldValue(fieldId, value) {
+    const field = document.getElementById(fieldId);
+    if (field && typeof field.setValue === 'function') {
+        field.setValue(value || '');
+    }
+    // Update hidden input juga
+    $('#latex_formula_hidden').val(value || '');
+}
+
+// Helper untuk get nilai MathLive field
+function getMathFieldValue(fieldId) {
+    const field = document.getElementById(fieldId);
+    if (field && typeof field.getValue === 'function') {
+        return field.getValue();
+    }
+    return $('#latex_formula_hidden').val();
+}
+
 function resetFormSlide() {
     $('#form-tambah-slide').attr('action', '{{ route('admin.slides.store') }}');
     $('#slide-form-method').prop('disabled', true).val('POST');
     $('#judul-overlay-slide').text('Tambah Slide Baru');
     $('#tombol-simpan-slide').text('Simpan Slide');
     $('#slide-modal-title, #slide-modal-content, #modal_formula_image_caption, #modal_illustration_image_caption, #slide-modal-steps, #slide-modal-note').val('');
+    setMathFieldValue('slide-modal-latex', '');
     $('#slide-modal-type').val('pengertian');
     $('#slide-modal-status').val('published');
     $('#modal_formula_image, #modal_illustration_image').val('');
     $('#remove_modal_formula_image, #remove_modal_illustration_image').val('0');
     $('#modal_formula_image_preview, #modal_illustration_image_preview').attr('hidden', true);
     $('#modal_formula_image_preview_image, #modal_illustration_image_preview_image').attr('src', '');
+    $('#latex-live-preview').empty();
 }
 
 function bukaModalSlide(subtopicId, subtopicName, nextOrder) {
@@ -392,6 +445,7 @@ function bukaModalEditSlide(tombol) {
     $('#slide-modal-type').val(tombol.data('type'));
     $('#slide-modal-sort-order').val(tombol.data('sort-order'));
     $('#slide-modal-content').val(tombol.data('content'));
+    setMathFieldValue('slide-modal-latex', tombol.data('latex-formula'));
     $('#modal_formula_image_caption').val(tombol.data('formula-caption'));
     $('#modal_illustration_image_caption').val(tombol.data('illustration-caption'));
     $('#slide-modal-steps').val(tombol.data('steps'));
@@ -458,6 +512,96 @@ document.querySelectorAll('[data-modal-image-upload]').forEach((input) => {
             if (removeField) removeField.value = '1';
         });
     }
+});
+
+/* MATHLIVE EDITOR + LIVE PREVIEW */
+document.addEventListener('DOMContentLoaded', function() {
+    // Load MathLive dari CDN
+    if (typeof MathfieldElement === 'undefined') {
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/mathlive@0.100.0';
+        script.defer = true;
+        document.head.appendChild(script);
+    }
+
+    // Load KaTeX untuk preview (fallback jika belum ada)
+    if (typeof katex === 'undefined' && !document.querySelector('link[href*="katex"]')) {
+        const katexCss = document.createElement('link');
+        katexCss.rel = 'stylesheet';
+        katexCss.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css';
+        katexCss.integrity = 'sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV';
+        katexCss.crossOrigin = 'anonymous';
+        document.head.appendChild(katexCss);
+        
+        const katexJs = document.createElement('script');
+        katexJs.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js';
+        katexJs.integrity = 'sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8';
+        katexJs.crossOrigin = 'anonymous';
+        document.head.appendChild(katexJs);
+    }
+
+    // Inisialisasi live preview setelah MathLive siap
+    function initMathLivePreview() {
+        const mathField = document.getElementById('slide-modal-latex');
+        const previewDiv = document.getElementById('latex-live-preview');
+        const hiddenInput = document.getElementById('latex_formula_hidden');
+
+        if (!mathField || !previewDiv) return;
+
+        // Fungsi render preview
+        function renderPreview(latex) {
+            if (!latex || !latex.trim()) {
+                previewDiv.innerHTML = '<span class="text-muted small">Pratinjau akan muncul di sini saat Anda mengetik...</span>';
+                return;
+            }
+
+            if (typeof katex !== 'undefined') {
+                try {
+                    katex.render(latex, previewDiv, {
+                        throwOnError: false,
+                        displayMode: true,
+                        trust: true
+                    });
+                } catch (e) {
+                    previewDiv.innerHTML = '<span class="text-danger small">Error render: ' + e.message + '</span>';
+                }
+            } else {
+                previewDiv.innerHTML = '<span class="text-warning small">Memuat KaTeX...</span>';
+                // Retry sebentar
+                setTimeout(() => renderPreview(latex), 500);
+            }
+        }
+
+        // Initial render dari hidden input (untuk edit mode)
+        const initialValue = hiddenInput?.value || '';
+        if (initialValue) {
+            renderPreview(initialValue);
+        }
+
+        // Listen untuk perubahan real-time
+        mathField.addEventListener('input', function() {
+            const latex = mathField.getValue();
+            hiddenInput.value = latex;
+            renderPreview(latex);
+        });
+
+        // Juga listen virtual keyboard close
+        mathField.addEventListener('virtual-keyboard-toggle', function() {
+            const latex = mathField.getValue();
+            hiddenInput.value = latex;
+            renderPreview(latex);
+        });
+    }
+
+    // Tunggu MathLive load
+    function waitForMathLive() {
+        if (typeof MathfieldElement !== 'undefined') {
+            initMathLivePreview();
+        } else {
+            setTimeout(waitForMathLive, 100);
+        }
+    }
+    waitForMathLive();
 });
 </script>
 @endpush

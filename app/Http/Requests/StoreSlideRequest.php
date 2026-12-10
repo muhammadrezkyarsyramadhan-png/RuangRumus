@@ -26,6 +26,7 @@ class StoreSlideRequest extends FormRequest
                 'catatan',
             ])],
             'content' => ['required', 'string'],
+            'latex_formula' => ['nullable', 'string'],
             'formula_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'formula_image_caption' => ['nullable', 'string', 'max:255'],
             'illustration_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
