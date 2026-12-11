@@ -178,7 +178,8 @@ class SlideImageUploadTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->get(route('slides.show', ['slug' => $this->subtopic->slug, 'hal' => 1]))
+        $this->actingAs(User::factory()->create(['role' => 'student']))
+            ->get(route('slides.show', ['slug' => $this->subtopic->slug, 'hal' => 1]))
             ->assertOk()
             ->assertDontSee('<figure class="rr-material-figure">', false);
     }
@@ -196,7 +197,9 @@ class SlideImageUploadTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->get(route('slides.image', [$slide, 'formula']))->assertNotFound();
+        $this->actingAs(User::factory()->create(['role' => 'student']))
+            ->get(route('slides.image', [$slide, 'formula']))
+            ->assertNotFound();
 
         $this->actingAs($this->admin)
             ->get(route('slides.image', [$slide, 'formula']))

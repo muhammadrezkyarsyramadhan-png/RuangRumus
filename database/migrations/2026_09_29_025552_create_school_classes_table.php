@@ -10,21 +10,20 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('classes', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('slug')->unique();
-        $table->text('description')->nullable();
-        $table->string('curriculum')->nullable();
-        $table->unsignedInteger('sort_order')->default(0);
-        $table->timestamps();
-    });
-}
- 
-public function down(): void
-{
-    Schema::dropIfExists('classes');
-}
+    {
+        Schema::create('classes', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->string('curriculum')->nullable();
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->timestamps();
+        });
+    }
 
+    public function down(): void
+    {
+        Schema::dropIfExists('classes');
+    }
 };

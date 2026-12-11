@@ -26,7 +26,7 @@
                     <th>Kelas</th>
                     <th>Deskripsi</th>
                     <th style="width:160px;" class="no-sort">Soal</th>
-                    <th style="width:180px;" class="no-sort">Aksi</th>
+                    <th style="width:220px;" class="no-sort">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -87,6 +87,9 @@
                             </div>
                         </td>
                         <td class="text-nowrap">
+                            <a href="{{ route('admin.subjects.show', $subject) }}" class="rr-edit me-1 text-decoration-none">
+                                Detail
+                            </a>
                             <button type="button" class="rr-edit buka-edit me-1"
                                 data-action="{{ route('admin.subjects.update', $subject) }}"
                                 data-name="{{ $subject->name }}"

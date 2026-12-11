@@ -30,6 +30,6 @@ class Subject extends Model
 
     public function quizzes()
     {
-        return $this->hasMany(\App\Models\Quiz::class)->orderBy('sort_order');
+        return $this->hasMany(Quiz::class)->orderBy('sort_order');
     }
 }

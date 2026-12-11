@@ -38,7 +38,9 @@ class SubjectController extends Controller
 
     public function show(Subject $subject)
     {
-        return redirect()->route('admin.subjects.edit', $subject);
+        $subject->load(['schoolClass', 'quizzes']);
+
+        return view('admin.subjects.show', compact('subject'));
     }
 
     public function edit(Subject $subject)

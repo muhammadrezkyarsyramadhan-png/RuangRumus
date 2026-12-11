@@ -65,18 +65,20 @@
             <span>RuangRumus</span>
         </a>
         <div class="navbar-nav ms-auto flex-row gap-3 align-items-center">
-            <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Beranda</a>
+            @auth
+                <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
+            @else
+                <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Login</a>
+            @endauth
             <a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">Tentang</a>
             @auth
                 @if(auth()->user()->role === 'admin')
-                    <a class="nav-link" href="{{ route('admin.dashboard') }}">Admin</a>
+                    <a class="nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Admin</a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}" class="d-inline">
                     @csrf
                     <button class="btn btn-link nav-link p-0">Logout</button>
                 </form>
-            @else
-                <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Login</a>
             @endauth
         </div>
     </div>

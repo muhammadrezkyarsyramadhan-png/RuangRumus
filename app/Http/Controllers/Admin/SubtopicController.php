@@ -11,21 +11,21 @@ use App\Models\Subtopic;
 class SubtopicController extends Controller
 {
     public function index()
-{
-    $subtopics = \App\Models\Subtopic::with([
-        'subject.schoolClass',
-        'slides' => fn($q) => $q->orderBy('sort_order')
-    ])
-        ->withCount('slides')
-        ->orderBy('sort_order')
-        ->get();
+    {
+        $subtopics = Subtopic::with([
+            'subject.schoolClass',
+            'slides' => fn ($q) => $q->orderBy('sort_order'),
+        ])
+            ->withCount('slides')
+            ->orderBy('sort_order')
+            ->get();
 
-    $subjects = \App\Models\Subject::with('schoolClass')
-        ->orderBy('sort_order')
-        ->get();
+        $subjects = Subject::with('schoolClass')
+            ->orderBy('sort_order')
+            ->get();
 
-    return view('admin.subtopics.index', compact('subtopics', 'subjects'));
-}
+        return view('admin.subtopics.index', compact('subtopics', 'subjects'));
+    }
 
     public function create()
     {

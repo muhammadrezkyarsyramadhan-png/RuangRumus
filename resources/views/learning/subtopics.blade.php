@@ -17,6 +17,7 @@
 <h1 class="fw-bold mb-1" style="color:var(--rr-ink);font-size:clamp(1.75rem, 3vw, 2.25rem);">
     {{ $subject->name }}
 </h1>
+
 <p class="mb-4" style="color:var(--rr-muted);font-size:1rem;">
     {{ $subject->description ?: 'Daftar ' . $subtopics->count() . ' submateri pembelajaran konsep dasar ' . strtolower($subject->name) . ' hingga penerapannya.' }}
 </p>
